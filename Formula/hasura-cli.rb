@@ -3,6 +3,11 @@ class HasuraCli < Formula
   homepage "https://github.com/hasura/graphql-engine"
   license "Apache-2.0"
 
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/hasura/graphql-engine/releases/download/v2.51.9/cli-hasura-darwin-arm64"
