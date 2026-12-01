@@ -1,6 +1,7 @@
 cask "trae-cn" do
   arch arm: "arm64", intel: "x64"
   os macos: "darwin", linux: "linux"
+  url_end = on_system_conditional macos: "dmg", linux: "tar.gz"
 
   version "2.3.56916"
   sha256 arm:          "ca9948fd3824bcb156b5a3973fdc31a4a09a5f6c2397e48d9cdbfbfb2cc68060",
@@ -8,14 +9,9 @@ cask "trae-cn" do
          arm64_linux:  "95f945328f9f57c1e4e08efa96b5b3089dd0f3095d274d666ba19f0a7068ffa7",
          x86_64_linux: "5cc025421213a013af4f5fb831d89de2c21fa4608793a5f62b42f576c70e56b1"
 
-  url_end = on_system_conditional linux: "tar.gz", macos: "dmg"
-
-  url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/pkg/app/releases/stable/#{version}/#{os}/Trae_CN-#{os}-#{arch}.#{url_end}"
-  name "Trae CN"
-  desc "Adaptive AI IDE"
-  homepage "https://www.trae.com.cn/"
-
   on_macos do
+    desc "Adaptive AI IDE"
+
     depends_on macos: :monterey
 
     app "Trae CN.app"
@@ -36,28 +32,30 @@ cask "trae-cn" do
       "~/Library/Saved Application State/cn.trae.app.savedState",
     ]
   end
-
   on_linux do
-    cask_name = name
-    cask_desc = desc
+    desc "Adaptive AI IDE"
 
     binary "bin/trae-cn"
     bash_completion "#{staged_path}/resources/completions/bash/trae-cn"
     zsh_completion  "#{staged_path}/resources/completions/zsh/_trae-cn"
-
     # FIXME: official casks require those from upstream rather then someone imagine
     # those, so we have those here, thanks to ublue taps on bazzite
     desktop_file = "#{staged_path}/trae-cn.desktop"
     url_handler_desktop_file = "#{staged_path}/trae-cn-url-handler.desktop"
-    preflight do
-      FileUtils.mkdir_p "#{Dir.home}/.local/share/applications"
-      File.write(desktop_file, <<~EOS)
+    artifact desktop_file,
+             target: "#{Dir.home}/.local/share/applications/trae-cn.desktop"
+    artifact url_handler_desktop_file,
+             target: "#{Dir.home}/.local/share/applications/trae-cn-url-handler.desktop"
+
+    preflight_steps do
+      mkdir_p "~/.local/share/applications"
+      write_file "{{staged_path}}/trae-cn.desktop", <<~EOS
         [Desktop Entry]
-        Name=#{cask_name[0]}
-        Comment=#{cask_desc}
+        Name=Trae CN
+        Comment=Adaptive AI IDE
         GenericName=Text Editor
-        Exec=#{HOMEBREW_PREFIX}/bin/trae-cn %F
-        Icon=#{staged_path}/resources/app/resources/linux/code.png
+        Exec={{HOMEBREW_PREFIX}}/bin/trae-cn %F
+        Icon={{staged_path}}/resources/app/resources/linux/code.png
         Type=Application
         StartupNotify=false
         StartupWMClass=Code
@@ -78,16 +76,16 @@ cask "trae-cn" do
         Name[ru]=Новое пустое окно
         Name[zh_CN]=新建空窗口
         Name[zh_TW]=開新空視窗
-        Exec=#{HOMEBREW_PREFIX}/bin/trae-cn --new-window %F
-        Icon=#{staged_path}/resources/app/resources/linux/code.png
+        Exec={{HOMEBREW_PREFIX}}/bin/trae-cn --new-window %F
+        Icon={{staged_path}}/resources/app/resources/linux/code.png
       EOS
-      File.write(url_handler_desktop_file, <<~EOS)
+      write_file "{{staged_path}}/trae-cn-url-handler.desktop", <<~EOS
         [Desktop Entry]
-        Name=#{cask_name[0]} - URL Handler
-        Comment=#{cask_desc}
+        Name=Trae CN - URL Handler
+        Comment=Adaptive AI IDE
         GenericName=Text Editor
-        Exec=#{HOMEBREW_PREFIX}/bin/code --open-url %U
-        Icon=#{staged_path}/resources/app/resources/linux/code.png
+        Exec={{HOMEBREW_PREFIX}}/bin/code --open-url %U
+        Icon={{staged_path}}/resources/app/resources/linux/code.png
         Type=Application
         NoDisplay=true
         StartupNotify=true
@@ -97,16 +95,16 @@ cask "trae-cn" do
       EOS
     end
 
-    artifact desktop_file,
-             target: "#{Dir.home}/.local/share/applications/trae-cn.desktop"
-    artifact url_handler_desktop_file,
-             target: "#{Dir.home}/.local/share/applications/trae-cn-url-handler.desktop"
     zap trash: [
       "~/.config/Trae CN",
       "~/.local/share/Trae CN",
       "~/.trae-cn",
     ]
   end
+
+  url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/pkg/app/releases/stable/#{version}/#{os}/Trae_CN-#{os}-#{arch}.#{url_end}"
+  name "Trae CN"
+  homepage "https://www.trae.com.cn/"
 
   livecheck do
     url "https://api.trae.ai/icube/api/v1/native/version/trae/cn/latest"
