@@ -3,11 +3,11 @@ cask "trae-cn" do
   os macos: "darwin", linux: "linux"
   url_end = on_system_conditional macos: "dmg", linux: "tar.gz"
 
-  version "2.3.56916"
-  sha256 arm:          "ca9948fd3824bcb156b5a3973fdc31a4a09a5f6c2397e48d9cdbfbfb2cc68060",
-         intel:        "dd7eceeeb0e1aafa0b71a2688d7753855e5a4cec33a8e0d3031285543c37a471",
-         arm64_linux:  "95f945328f9f57c1e4e08efa96b5b3089dd0f3095d274d666ba19f0a7068ffa7",
-         x86_64_linux: "5cc025421213a013af4f5fb831d89de2c21fa4608793a5f62b42f576c70e56b1"
+  version "2.3.108162"
+  sha256 arm:          "e72ac6f7d9a515472d64cc23c295cc33c008573b177375c32ef05782fd38ef81",
+         intel:        "92571efc391c5cf7265dd77937f14fdf3559fc7a86471a59f505564b97749a90",
+         arm64_linux:  "3684ba50da38517278675f196463dba5c75265cbbd21d95f5f36167c02edb422",
+         x86_64_linux: "3e890e352fb2ab1dba6148a7c52cae2b315a9481e0c782d9680f7e89d1b7691d"
 
   on_macos do
     desc "Adaptive AI IDE"
@@ -102,12 +102,18 @@ cask "trae-cn" do
     ]
   end
 
-  url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/pkg/app/releases/stable/#{version}/#{os}/Trae_CN-#{os}-#{arch}.#{url_end}"
+  url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/pkg/app/releases/stable/#{version}/#{os}/TRAE_CN-#{os}-#{arch}.#{url_end}"
   name "Trae CN"
   homepage "https://www.trae.com.cn/"
 
   livecheck do
-    skip "Upstream version API changed (no manifest[*].version field); version bumped manually."
+    url "https://api.trae.ai/icube/api/v1/native/version/trae/cn/latest"
+    strategy :json do |json|
+      entry = json.dig("data", "manifest", os, "download", 0)
+      next if entry.nil?
+
+      entry.values.filter_map { |url| url[%r{/stable/([^/]+)/}, 1] }.first
+    end
   end
 
   auto_updates true
