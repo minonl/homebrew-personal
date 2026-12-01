@@ -107,10 +107,7 @@ cask "trae-cn" do
   homepage "https://www.trae.com.cn/"
 
   livecheck do
-    url "https://api.trae.ai/icube/api/v1/native/version/trae/cn/latest"
-    strategy :json do |json|
-      json.dig("data", "manifest", os, "version")
-    end
+    skip "Upstream version API changed (no manifest[*].version field); version bumped manually."
   end
 
   auto_updates true
